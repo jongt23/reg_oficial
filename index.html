@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registros LSPD</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Página de Login -->
+    <div id="loginPage" class="page active">
+        <div class="login-container">
+            <div class="login-box">
+                <h1>🚔 LSPD</h1>
+                <h2>Registros</h2>
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label for="username">Usuario</label>
+                        <input type="text" id="username" name="username" required autocomplete="username">
+                    </div>
+                    <div class="form-group">
+                        <label for="password">Contraseña</label>
+                        <input type="password" id="password" name="password" required autocomplete="current-password">
+                    </div>
+                    <div id="loginError" class="error-message"></div>
+                    <button type="submit" class="btn btn-primary">Iniciar Sesión</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Página de Registros -->
+    <div id="dashboardPage" class="page">
+        <header class="dashboard-header">
+            <div class="header-content">
+                <h1>🚔 LSPD - Registros</h1>
+                <button id="logoutBtn" class="btn btn-secondary">Cerrar Sesión</button>
+            </div>
+        </header>
+
+        <main class="dashboard-main">
+            <!-- Información del Agente -->
+            <section class="agent-info">
+                <div class="info-card">
+                    <h2>Información del Agente</h2>
+                    <div class="agent-details">
+                        <div class="detail-item">
+                            <span class="label">Nombre:</span>
+                            <span id="agentName" class="value">-</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="label">Rango:</span>
+                            <span id="agentRank" class="value">-</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="label">Número de Placa:</span>
+                            <span id="agentBadge" class="value">-</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="label">Sanciones/Recuperaciones:</span>
+                            <span id="totalRecords" class="value">0</span>
+                        </div>
+                        <!-- Nivel de Permiso oculto (comentado) -->
+                        <!-- 
+                        <div class="detail-item">
+                            <span class="label">Nivel de Permiso:</span>
+                            <span id="permissionLevel" class="value">0</span>
+                        </div>
+                        -->
+                    </div>
+                    <button id="changePasswordBtn" class="btn btn-secondary" style="margin-top: 1rem;">
+                        Cambiar Contraseña
+                    </button>
+                </div>
+            </section>
+
+            <!-- Botón de Sancionar (solo para niveles altos) -->
+            <section id="sanctionButtonSection" class="sanction-button-section" style="display: none;">
+                <button id="openSanctionBtn" class="btn btn-warning">
+                    ⚠️ Aplicar Sanción
+                </button>
+            </section>
+
+            <!-- Lista de Sanciones Recibidas -->
+            <section class="records-section">
+                <h2>📋 Mis Registros</h2>
+                <div id="loadingMessage" class="loading">Cargando historial...</div>
+                <div id="noRecordsMessage" class="no-records" style="display: none;">
+                    No tienes sanciones ni recuperaciones registradas. ¡Excelente trabajo! 🎉
+                </div>
+                <div id="recordsList" class="records-list"></div>
+            </section>
+
+            <!-- Sección de Gestión de Sanciones (solo para niveles altos) -->
+            <section id="sanctionsSection" class="sanctions-section" style="display: none;">
+                <h2>⚠️ Gestión de Sanciones</h2>
+                
+                <!-- Selector de Agente -->
+                <div class="sanction-selector">
+                    <div class="form-group">
+                        <label for="selectAgentForSanctions">Seleccionar Oficial:</label>
+                        <select id="selectAgentForSanctions">
+                            <option value="">Selecciona un oficial...</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Información del Agente Seleccionado -->
+                <div id="agentSanctionInfo" class="agent-sanction-info" style="display: none;">
+                    <div class="points-summary">
+                        <div class="points-card total">
+                            <div class="points-label">Puntos Totales</div>
+                            <div class="points-value" id="totalPoints">0</div>
+                        </div>
+                        <div class="points-card sanctions">
+                            <div class="points-label">Sanciones</div>
+                            <div class="points-value" id="totalSanctionsCount">0</div>
+                        </div>
+                        <div class="points-card recoveries">
+                            <div class="points-label">Recuperaciones</div>
+                            <div class="points-value" id="totalRecoveriesCount">0</div>
+                        </div>
+                    </div>
+
+                    <!-- Historial de Sanciones -->
+                    <div class="sanctions-history">
+                        <h3>Historial de Acciones</h3>
+                        <div id="loadingSanctionsAgent" class="loading">Cargando...</div>
+                        <div id="noSanctionsAgent" class="no-records" style="display: none;">
+                            Este oficial no tiene sanciones registradas.
+                        </div>
+                        <div id="sanctionsListAgent" class="sanctions-list"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Sección de Auditoría -->
+            <section id="auditSection" class="audit-section" style="display: none;">
+                <h2>📊 Registro de Auditoría</h2>
+                <p class="audit-description">Registro completo de todas las acciones realizadas en el sistema</p>
+                
+                <div id="loadingAudit" class="loading">Cargando registro...</div>
+                <div id="noAuditRecords" class="no-records" style="display: none;">
+                    No hay registros de auditoría disponibles.
+                </div>
+                <div id="auditList" class="audit-list"></div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modal de Cambio de Contraseña -->
+    <div id="changePasswordModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Cambiar Contraseña</h2>
+            <form id="changePasswordForm">
+                <div class="form-group">
+                    <label for="currentPassword">Contraseña Actual</label>
+                    <input type="password" id="currentPassword" required>
+                </div>
+                <div class="form-group">
+                    <label for="newPassword">Nueva Contraseña</label>
+                    <input type="password" id="newPassword" required minlength="4">
+                </div>
+                <div class="form-group">
+                    <label for="confirmPassword">Confirmar Nueva Contraseña</label>
+                    <input type="password" id="confirmPassword" required minlength="4">
+                </div>
+                <div id="passwordError" class="error-message"></div>
+                <div id="passwordSuccess" class="success-message"></div>
+                <button type="submit" class="btn btn-primary">Actualizar Contraseña</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal de Sanción -->
+    <div id="sanctionModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2 id="sanctionModalTitle">⚠️ Aplicar Sanción / Recuperar Puntos</h2>
+            <form id="sanctionForm">
+                <div class="form-group">
+                    <label for="sanctionType">Tipo de Acción</label>
+                    <select id="sanctionType" required>
+                        <option value="">Selecciona tipo...</option>
+                        <option value="Sanción">⚠️ Sanción (Sumar puntos)</option>
+                        <option value="Recuperación">✅ Recuperación (Restar puntos)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="sanctionAgent">Agente</label>
+                    <select id="sanctionAgent" required>
+                        <option value="">Selecciona un agente...</option>
+                    </select>
+                </div>
+
+                <div class="form-group" id="sanctionGravityGroup">
+                    <label for="sanctionGravity">Gravedad</label>
+                    <select id="sanctionGravity" required>
+                        <option value="">Selecciona gravedad...</option>
+                        <option value="Leve">Leve (+1 punto)</option>
+                        <option value="Grave">Grave (+3 puntos)</option>
+                        <option value="Muy Grave">Muy Grave (+5 puntos)</option>
+                        <option value="Personalizado">✏️ Personalizado</option>
+                    </select>
+                </div>
+
+                <div class="form-group" id="recoveryGravityGroup" style="display: none;">
+                    <label for="recoveryGravity">Nivel de Recuperación</label>
+                    <select id="recoveryGravity">
+                        <option value="">Selecciona nivel...</option>
+                        <option value="Buena Conducta">Buena Conducta (-1 punto)</option>
+                        <option value="Acción Meritoria">Acción Meritoria (-2 puntos)</option>
+                        <option value="Acción Heroica">Acción Heroica (-3 puntos)</option>
+                        <option value="Personalizado">✏️ Personalizado</option>
+                    </select>
+                </div>
+
+                <!-- Campos personalizados (aparecen al elegir "Personalizado") -->
+                <div id="customFieldsGroup" style="display: none;">
+                    <div class="form-group">
+                        <label for="customTitle">Título de la Sanción/Recuperación</label>
+                        <input type="text" id="customTitle" placeholder="Ej: Conducta Ejemplar, Falta Moderada...">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="customPoints">Puntos</label>
+                        <div class="points-picker">
+                            <button type="button" id="decreasePoints" class="points-btn">-</button>
+                            <input type="number" id="customPoints" value="1" min="-10" max="10" readonly>
+                            <button type="button" id="increasePoints" class="points-btn">+</button>
+                        </div>
+                        <small class="help-text">Valores positivos para sanciones, negativos para recuperaciones</small>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="sanctionReason">Motivo</label>
+                    <textarea id="sanctionReason" rows="4" required placeholder="Describe el motivo..."></textarea>
+                </div>
+
+                <div id="sanctionError" class="error-message"></div>
+                <div id="sanctionSuccess" class="success-message"></div>
+                <button type="submit" class="btn btn-warning">Aplicar</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+        <p>© 2025 LSPD - Gestión Interna</p>
+    </footer>
+
+    <script src="config.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
